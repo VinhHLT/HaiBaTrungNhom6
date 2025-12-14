@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bản đồ Hai Bà Trưng - Tìm đường</title>
+  <link rel="preconnect" href="https://unpkg.com" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+</head>
+<body>
+  <div class="panel" id="mainPanel">
+    <div class="panel-header">
+      <button class="hamburger-btn" id="hamburgerBtn" onclick="togglePanel()">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="user">👤 Người dùng</button>
+      <button class="tab-btn" data-tab="admin">⚙️ Quản trị</button>
+    </div>
+
+    <div class="tab-content active" id="user-tab">
+      <div class="pill">📍 Hai Bà Trưng, Hà Nội</div>
+      <h1>🗺️ Tìm Đường Thông Minh</h1>
+      <p>Sử dụng thuật toán A* để tìm đường đi ngắn nhất giữa 2 điểm</p>
+      
+      <div class="legend">
+        <div class="legend-row">
+          <span style="width: 10px; height: 10px; background: #4ade80; border-radius: 50%; border: 2px solid #fff;"></span>
+          <span>Điểm có thể chọn</span>
+        </div>
+        <div class="legend-row">
+          <span style="width: 10px; height: 10px; background: #22c55e; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 8px #22c55e;"></span>
+          <span>Điểm đã chọn</span>
+        </div>
+        <div class="legend-row">
+          <span style="width: 20px; height: 3px; background: #00d4ff; box-shadow: 0 0 8px #00d4ff;"></span>
+          <span>Đường đi tối ưu</span>
+        </div>
+        <div class="legend-row">
+          <span style="width: 20px; height: 3px; background: #ff6b6b;"></span>
+          <span>🚫 Cấm</span>
+        </div>
+        <div class="legend-row">
+          <span style="width: 20px; height: 3px; background: #ffd966;"></span>
+          <span>🟡 Tắc nhẹ</span>
+        </div>
+        <div class="legend-row">
+          <span style="width: 20px; height: 3px; background: #ffb366;"></span>
+          <span>🟠 Tắc nặng</span>
+        </div>
+        <div class="legend-row">
+          <span style="width: 20px; height: 3px; background: #a8d8ff; border-style: dashed;"></span>
+          <span>💧 Ngập</span>
+        </div>
+        <div class="legend-row">
+          <span style="width: 20px; height: 3px; background: #ff9999;"></span>
+          <span>🌊 Ngập + Tắc</span>
+        </div>
+      </div>
+      
+      <div class="status">
+            <style>
+              /* ...existing code... */
+              .close-btn {
+                position: absolute;
+                top: 20px;
+                left: 20px;
+                width: 56px;
+                height: 56px;
+                background: #23232b;
+                border-radius: 16px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 1000;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+                border: 2px solid #3a3440;
+                cursor: pointer;
+                padding: 0;
+                transition: box-shadow 0.2s, border 0.2s;
+                aspect-ratio: 1/1;
+                box-sizing: border-box;
+              }
+              .close-btn:active {
+                background: #181820;
+                box-shadow: 0 0 0 2px #fff2, 0 2px 8px rgba(0,0,0,0.15);
+                border: 2px solid #fff2;
+                
+              }
+              .close-btn .close-x {
+                position: relative;
+                width: 28px;
+                height: 28px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+              }
+              .close-btn .close-x::before,
+              .close-btn .close-x::after {
+                content: '';
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                width: 22px;
+                height: 3px;
+                background: #fff;
+                border-radius: 2px;
+                transform-origin: center;
+              }
+              .close-btn .close-x::before {
+                transform: translate(-50%, -50%) rotate(45deg);
+              }
+              .close-btn .close-x::after {
+                transform: translate(-50%, -50%) rotate(-45deg);
+              }
+            </style>
+        <div class="status-header">
+          <div class="badge" id="selectionBadge">⭕ 0/2 điểm</div>
+          <button class="clear-points-btn" id="clearPointsBtn" title="Xóa tất cả điểm">✕</button>
+        </div>
+        <p id="selectionText">Click 2 vị trí bất kỳ trên bản đồ để tìm đường tự động</p>
+        <p id="distanceText"></p>
+      </div>
+
+      <button id="clearBtn" type="button">🔄 Làm mới lựa chọn</button>
+    </div>
+
+    <div class="tab-content" id="admin-tab">
+      <h2>⚙️ Điều Khiển Nâng Cao</h2>
+      <p class="small-text">Mô phỏng các điều kiện giao thông thực tế</p>
+      
+      <div class="admin-section">
+        <h3>💧 Ngập Lụt</h3>
+        <div class="control-row">
+          <button id="toggleFloodBtn" type="button">🌧️ Kích hoạt</button>
+          <span class="pill" id="floodStatus">❌ Tắt</span>
+        </div>
+        <p class="info-text">📊 Tăng chi phí x3 cho đường ngập</p>
+        <div id="floodInfo" class="info-box"></div>
+      </div>
+
+      <div class="admin-section">
+        <h3>🚫 Đường Cấm</h3>
+        <div class="control-row">
+          <button id="toggleBanBtn" type="button">🚫 Tiếp tục cấm</button>
+          <button id="finishBanBtn" type="button" style="display:none;">✅ Cấm xong</button>
+          <span class="pill" id="banStatus">❌ Tắt</span>
+        </div>
+        <p class="info-text">👆 Click đường trên bản đồ để cấm</p>
+        <p class="info-text">⛔ Tuyệt đối không đi qua</p>
+        <p class="info-text">✅ Nhấn "Cấm xong" để khóa, "Tiếp tục cấm" để bật lại</p>
+        <div id="banInfo" class="info-box"></div>
+      </div>
+
+      <div class="admin-section">
+        <h3>🚗 Tắc Đường</h3>
+        <div class="control-row">
+          <button id="toggleJamBtn" type="button">🚦 Kích hoạt</button>
+          <span class="pill" id="jamStatus">❌ Tắt</span>
+        </div>
+        <p class="info-text">🔄 Tự động tìm đường vòng</p>
+        <div id="jamInfo" class="info-box"></div>
+      </div>
+
+      <button id="resetAllBtn" type="button">🔄 Reset Tất Cả</button>
+      
+      <div class="admin-section">
+        <h3>🏆 Một số đường tiêu biểu</h3>
+        <button id="showTopRoadsBtn" type="button">📊 Xem danh sách</button>
+        <button id="clearHighlightBtn" type="button" style="display:none;">✖️ Đóng</button>
+        <div id="topRoadsList" class="info-box" style="max-height: 300px; overflow-y: auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="map"></div>
+
+  <div class="floating-info" id="floatingInfo">
+    <div class="floating-info-title">📊 Kết quả tìm đường</div>
+    <div class="floating-info-row">
+      📏 Khoảng cách: <span class="floating-info-value" id="infoDistance">-</span>
+    </div>
+    <div class="floating-info-row">
+      ⏱️ Thời gian: <span class="floating-info-value" id="infoTime">-</span>
+    </div>
+    <div class="floating-info-row">
+      🚗 Tốc độ TB: <span class="floating-info-value" id="infoSpeed">-</span>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="utils.js"></script>
+  <script src="astar.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
